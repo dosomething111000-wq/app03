@@ -1,4 +1,4 @@
-name: Build Android APK (app-builder-workspace)
+name: Build Android APK (hsc-higher-ed-pro-calculator)
 
 on:
   push:
@@ -69,18 +69,6 @@ jobs:
           fi
           echo "sdk.dir=$SDK_ROOT" > local.properties
 
-      - name: Set up Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Build Web Assets
-        run: |
-          if [ ! -f app/src/main/assets/public/index.html ] && [ -f package.json ]; then
-            npm ci || npm install
-            npm run build || true
-          fi
-
       - name: Sync Web Assets into assets/public
         run: |
           mkdir -p app/src/main/assets/public
@@ -126,7 +114,7 @@ jobs:
       - name: Verify & Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-builder-workspace-debug-apk
+          name: hsc-higher-ed-pro-calculator-debug-apk
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk

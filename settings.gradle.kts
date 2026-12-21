@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "App Builder Workspace"
+rootProject.name = "HSC & Higher Ed Pro Calculator"
 include(":app")

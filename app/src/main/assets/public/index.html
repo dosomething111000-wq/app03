@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSC & Higher Ed Pro Calculator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Math.js for Advanced Calculations (Complex numbers, Matrix, Symbolic eval) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top right, #0f172a, #020617);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-mono-calc {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Glassmorphism Effect */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        /* Calculator Button Press Effect */
+        .calc-btn {
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .calc-btn:active {
+            transform: scale(0.94);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-2 sm:p-4 md:p-6">
+
+    <!-- Main App Container -->
+    <div class="w-full max-w-2xl glass-panel rounded-3xl overflow-hidden flex flex-col">
+        
+        <!-- Header & Navigation Tabs -->
+        <header class="bg-slate-900/80 border-b border-slate-700/50 p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-square-root-variable text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">CASIO-FX <span class="text-cyan-400">Pro Max</span></h1>
+                    <p class="text-[10px] text-slate-400 font-medium uppercase tracking-wider">HSC & Higher Education Edition</p>
+                </div>
+            </div>
+
+            <!-- Mode Tabs -->
+            <div class="flex bg-slate-800/90 p-1 rounded-xl border border-slate-700/50 w-full sm:w-auto overflow-x-auto">
+                <button onclick="switchTab('sci')" id="tab-sci" class="tab-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow">
+                    <i class="fa-solid fa-calculator mr-1"></i> Scientific
+                </button>
+                <button onclick="switchTab('eq')" id="tab-eq" class="tab-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-superscript mr-1"></i> Equation
+                </button>
+                <button onclick="switchTab('mat')" id="tab-mat" class="tab-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-border-all mr-1"></i> Matrix
+                </button>
+                <button onclick="switchTab('hist')" id="tab-hist" class="tab-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-clock-rotate-left mr-1"></i> History
+                </button>
+                <button onclick="downloadSelf()" class="flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30 border border-emerald-500/30 ml-1" title="Download HTML File">
+                    <i class="fa-solid fa-download mr-1"></i> Save
+                </button>
+            </div>
+        </header>
+
+        <!-- Notification / Toast Message Box (No alert used) -->
+        <div id="toast" class="hidden fixed top-5 right-5 z-50 bg-slate-800 border border-cyan-500/40 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-medium flex items-center gap-2 transition-all duration-300">
+            <i class="fa-solid fa-circle-info text-cyan-400"></i>
+            <span id="toast-msg">Message</span>
+        </div>
+
+        <!-- TAB 1: SCIENTIFIC CALCULATOR -->
+        <main id="panel-sci" class="p-3 sm:p-5 flex flex-col gap-4">
+            
+            <!-- Display Screen -->
+            <div class="bg-slate-950/90 rounded-2xl p-4 border border-slate-700/60 shadow-inner flex flex-col justify-between min-h-[120px] relative overflow-hidden">
+                <!-- Status Bar inside Screen -->
+                <div class="flex items-center justify-between text-[11px] font-semibold text-slate-400 mb-2">
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleAngleMode()" id="angle-mode-btn" class="px-2 py-0.5 rounded bg-slate-800 text-cyan-400 border border-cyan-500/30 hover:bg-slate-700 transition">
+                            DEG
+                        </button>
+                        <span class="px-2 py-0.5 rounded bg-slate-800 text-indigo-400">MATH</span>
+                        <span id="mem-indicator" class="hidden px-2 py-0.5 rounded bg-amber-500/20 text-amber-400">M</span>
+                    </div>
+                    <button onclick="copyResult()" class="hover:text-white transition" title="Copy Result">
+                        <i class="fa-regular fa-copy"></i> Copy
+                    </button>
+                </div>
+
+                <!-- Expression Input -->
+                <input type="text" id="calc-input" placeholder="0" 
+                    class="w-full bg-transparent text-right font-mono-calc text-slate-300 text-lg sm:text-xl outline-none border-none tracking-wide"
+                    autocomplete="off" />
+
+                <!-- Result Output -->
+                <div id="calc-result" class="text-right font-mono-calc text-3xl sm:text-4xl font-bold text-white mt-1 truncate">
+                    0
+                </div>
+            </div>
+
+            <!-- Scientific Function Keys (Row 1 - 3) -->
+            <div class="grid grid-cols-5 sm:grid-cols-6 gap-1.5 sm:gap-2">
+                <!-- Row 1: Shift/Trig -->
+                <button onclick="insert('sin(')" class="calc-btn bg-slate-800/80 hover:bg-slate-700 text-cyan-300 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50">sin</button>
+                <button onclick="insert('cos(')" class="calc-btn bg-slate-800/80 hover:bg-slate-700 text-cyan-300 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50">cos</button>
+                <button onclick="insert('tan(')" class="calc-btn bg-slate-800/80 hover:bg-slate-700 text-cyan-300 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50">tan</button>
+                <button onclick="insert('asin(')" class="calc-btn bg-slate-800/80 hover:bg-slate-700 text-indigo-300 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50">sin⁻¹</button>
+                <button onclick="insert('acos(')" class="calc-btn bg-slate-800/80 hover:bg-slate-700 text-indigo-300 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50">cos⁻¹</button>
+                <button onclick="insert('atan(')" class="calc-btn hidden sm:block bg-slate-800/80 hover:bg-slate-700 text-indigo-300 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50">tan⁻¹</button>
+
+                <!-- Row 2: Logs / Powers -->
+                <button onclick="insert('log10(')" class="calc-btn bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50">log</button>
+                <button onclick="insert('log(')" class="calc-btn bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50">ln</button>
+                <button onclick="insert('sqrt(')" class="calc-btn bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50">√</button>
+                <button onclick="insert('^')" class="calc-btn bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50">xʸ</button>
+                <button onclick="insert('!')" class="calc-btn bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50">n!</button>
+                <button onclick="insert('pi')" class="calc-btn hidden sm:block bg-slate-800/80 hover:bg-slate-700 text-amber-300 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50">π</button>
+
+                <!-- Row 3: Brackets / Constants / Complex -->
+                <button onclick="insert('(')" class="calc-btn bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50">(</button>
+                <button onclick="insert(')')" class="calc-btn bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50">)</button>
+                <button onclick="insert('e')" class="calc-btn bg-slate-800/80 hover:bg-slate-700 text-amber-300 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50">e</button>
+                <button onclick="insert('i')" class="calc-btn bg-slate-800/80 hover:bg-slate-700 text-purple-300 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50" title="Imaginary unit">i (j)</button>
+                <button onclick="insert('abs(')" class="calc-btn bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50">|x|</button>
+                <button onclick="insert('%')" class="calc-btn hidden sm:block bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold py-2.5 rounded-xl border border-slate-700/50">%</button>
+            </div>
+
+            <!-- Main Numpad & Operators -->
+            <div class="grid grid-cols-4 gap-2 sm:gap-2.5">
+                <button onclick="clearAll()" class="calc-btn bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 font-bold text-base py-3.5 rounded-2xl border border-rose-500/30">AC</button>
+                <button onclick="backspace()" class="calc-btn bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 font-bold text-base py-3.5 rounded-2xl border border-amber-500/30"><i class="fa-solid fa-delete-left"></i></button>
+                <button onclick="insert('Ans')" class="calc-btn bg-slate-800 hover:bg-slate-700 text-indigo-300 font-semibold text-sm py-3.5 rounded-2xl border border-slate-700">ANS</button>
+                <button onclick="insert('/')" class="calc-btn bg-indigo-600/30 hover:bg-indigo-600/40 text-indigo-300 font-bold text-xl py-3.5 rounded-2xl border border-indigo-500/30">÷</button>
+
+                <button onclick="insert('7')" class="calc-btn bg-slate-800/90 hover:bg-slate-700 text-white font-semibold text-xl py-3.5 rounded-2xl border border-slate-700/50">7</button>
+                <button onclick="insert('8')" class="calc-btn bg-slate-800/90 hover:bg-slate-700 text-white font-semibold text-xl py-3.5 rounded-2xl border border-slate-700/50">8</button>
+                <button onclick="insert('9')" class="calc-btn bg-slate-800/90 hover:bg-slate-700 text-white font-semibold text-xl py-3.5 rounded-2xl border border-slate-700/50">9</button>
+                <button onclick="insert('*')" class="calc-btn bg-indigo-600/30 hover:bg-indigo-600/40 text-indigo-300 font-bold text-xl py-3.5 rounded-2xl border border-indigo-500/30">×</button>
+
+                <button onclick="insert('4')" class="calc-btn bg-slate-800/90 hover:bg-slate-700 text-white font-semibold text-xl py-3.5 rounded-2xl border border-slate-700/50">4</button>
+                <button onclick="insert('5')" class="calc-btn bg-slate-800/90 hover:bg-slate-700 text-white font-semibold text-xl py-3.5 rounded-2xl border border-slate-700/50">5</button>
+                <button onclick="insert('6')" class="calc-btn bg-slate-800/90 hover:bg-slate-700 text-white font-semibold text-xl py-3.5 rounded-2xl border border-slate-700/50">6</button>
+                <button onclick="insert('-')" class="calc-btn bg-indigo-600/30 hover:bg-indigo-600/40 text-indigo-300 font-bold text-xl py-3.5 rounded-2xl border border-indigo-500/30">−</button>
+
+                <button onclick="insert('1')" class="calc-btn bg-slate-800/90 hover:bg-slate-700 text-white font-semibold text-xl py-3.5 rounded-2xl border border-slate-700/50">1</button>
+                <button onclick="insert('2')" class="calc-btn bg-slate-800/90 hover:bg-slate-700 text-white font-semibold text-xl py-3.5 rounded-2xl border border-slate-700/50">2</button>
+                <button onclick="insert('3')" class="calc-btn bg-slate-800/90 hover:bg-slate-700 text-white font-semibold text-xl py-3.5 rounded-2xl border border-slate-700/50">3</button>
+                <button onclick="insert('+')" class="calc-btn bg-indigo-600/30 hover:bg-indigo-600/40 text-indigo-300 font-bold text-xl py-3.5 rounded-2xl border border-indigo-500/30">+</button>
+
+                <button onclick="insert('0')" class="calc-btn col-span-2 bg-slate-800/90 hover:bg-slate-700 text-white font-semibold text-xl py-3.5 rounded-2xl border border-slate-700/50">0</button>
+                <button onclick="insert('.')" class="calc-btn bg-slate-800/90 hover:bg-slate-700 text-white font-bold text-xl py-3.5 rounded-2xl border border-slate-700/50">.</button>
+                <button onclick="calculate()" class="calc-btn bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-bold text-2xl py-3.5 rounded-2xl shadow-lg shadow-indigo-500/30">=</button>
+            </div>
+        </main>
+
+        <!-- TAB 2: EQUATION SOLVER (Quadratic & Linear) -->
+        <main id="panel-eq" class="hidden p-4 sm:p-6 flex flex-col gap-5">
+            <div class="bg-slate-900/60 border border-slate-700/50 rounded-2xl p-4">
+                <h2 class="text-sm font-bold text-cyan-400 mb-1"><i class="fa-solid fa-square-root-variable mr-1"></i> Quadratic Equation Solver</h2>
+                <p class="text-xs text-slate-400 mb-4">ax² + bx + c = 0 (বাস্তব ও জটিল উভয় মূল নির্ণয়)</p>
+
+                <div class="grid grid-cols-3 gap-3 mb-4">
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-1">Value of a</label>
+                        <input type="number" id="eq-a" value="1" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-center font-mono-calc text-white outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-1">Value of b</label>
+                        <input type="number" id="eq-b" value="-5" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-center font-mono-calc text-white outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-1">Value of c</label>
+                        <input type="number" id="eq-c" value="6" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-center font-mono-calc text-white outline-none focus:border-cyan-400">
+                    </div>
+                </div>
+
+                <button onclick="solveQuadratic()" class="w-full bg-gradient-to-r from-indigo-600 to-cyan-500 text-white font-semibold py-2.5 rounded-xl text-sm shadow-lg">
+                    Solve Equation
+                </button>
+
+                <div id="eq-result" class="mt-4 bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-sm font-mono-calc text-slate-300 hidden">
+                </div>
+            </div>
+        </main>
+
+        <!-- TAB 3: MATRIX CALCULATOR (3x3 Determinant) -->
+        <main id="panel-mat" class="hidden p-4 sm:p-6 flex flex-col gap-4">
+            <div class="bg-slate-900/60 border border-slate-700/50 rounded-2xl p-4">
+                <h2 class="text-sm font-bold text-indigo-400 mb-1"><i class="fa-solid fa-border-all mr-1"></i> 3×3 Matrix Determinant (নির্ণায়ক)</h2>
+                <p class="text-xs text-slate-400 mb-4">ম্যাট্রিক্সের মানগুলো বসিয়ে নির্ণায়ক বের করুন</p>
+
+                <div class="grid grid-cols-3 gap-2 mb-4 max-w-xs mx-auto">
+                    <input type="number" id="m00" value="1" class="bg-slate-950 border border-slate-700 rounded-lg p-2 text-center font-mono-calc text-white">
+                    <input type="number" id="m01" value="2" class="bg-slate-950 border border-slate-700 rounded-lg p-2 text-center font-mono-calc text-white">
+                    <input type="number" id="m02" value="3" class="bg-slate-950 border border-slate-700 rounded-lg p-2 text-center font-mono-calc text-white">
+
+                    <input type="number" id="m10" value="0" class="bg-slate-950 border border-slate-700 rounded-lg p-2 text-center font-mono-calc text-white">
+                    <input type="number" id="m11" value="4" class="bg-slate-950 border border-slate-700 rounded-lg p-2 text-center font-mono-calc text-white">
+                    <input type="number" id="m12" value="5" class="bg-slate-950 border border-slate-700 rounded-lg p-2 text-center font-mono-calc text-white">
+
+                    <input type="number" id="m20" value="1" class="bg-slate-950 border border-slate-700 rounded-lg p-2 text-center font-mono-calc text-white">
+                    <input type="number" id="m21" value="0" class="bg-slate-950 border border-slate-700 rounded-lg p-2 text-center font-mono-calc text-white">
+                    <input type="number" id="m22" value="6" class="bg-slate-950 border border-slate-700 rounded-lg p-2 text-center font-mono-calc text-white">
+                </div>
+
+                <button onclick="calcDeterminant()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl text-sm">
+                    Calculate Determinant |A|
+                </button>
+
+                <div id="mat-result" class="mt-4 bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-center text-lg font-mono-calc text-cyan-400 font-bold hidden">
+                </div>
+            </div>
+        </main>
+
+        <!-- TAB 4: CALCULATION HISTORY -->
+        <main id="panel-hist" class="hidden p-4 sm:p-6 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-slate-200"><i class="fa-solid fa-clock-rotate-left mr-1 text-cyan-400"></i> Calculation History</h2>
+                <button onclick="clearHistory()" class="text-xs text-rose-400 hover:underline">Clear All</button>
+            </div>
+            <div id="history-list" class="flex flex-col gap-2 max-h-[380px] overflow-y-auto pr-1">
+                <p class="text-xs text-slate-500 text-center py-8">এখনও কোনো হিসাব সংরক্ষিত নেই।</p>
+            </div>
+        </main>
+
+    </div>
+
+    <script>
+        // State Variables
+        let isDegree = true;
+        let lastAns = 0;
+        let calcHistory = JSON.parse(localStorage.getItem('hsc_calc_hist') || '[]');
+
+        const inputEl = document.getElementById('calc-input');
+        const resultEl = document.getElementById('calc-result');
+        const angleBtn = document.getElementById('angle-mode-btn');
+
+        // Toast Helper (No native alert)
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2500);
+        }
+
+        // Tab Switching
+        function switchTab(tab) {
+            const tabs = ['sci', 'eq', 'mat', 'hist'];
+            tabs.forEach(t => {
+                document.getElementById(`panel-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow');
+                btn.classList.add('text-slate-400');
+            });
+            document.getElementById(`panel-${tab}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tab}`);
+            activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow');
+            activeBtn.classList.remove('text-slate-400');
+
+            if (tab === 'hist') renderHistory();
+        }
+
+        // Angle Mode Toggle (DEG / RAD)
+        function toggleAngleMode() {
+            isDegree = !isDegree;
+            angleBtn.innerText = isDegree ? 'DEG' : 'RAD';
+            showToast(`Angle mode switched to ${isDegree ? 'DEGREE' : 'RADIAN'}`);
+        }
+
+        // Insert value to input
+        function insert(val) {
+            inputEl.value += val;
+            inputEl.focus();
+        }
+
+        function clearAll() {
+            inputEl.value = '';
+            resultEl.innerText = '0';
+        }
+
+        function backspace() {
+            inputEl.value = inputEl.value.slice(0, -1);
+        }
+
+        // Copy result safely using execCommand
+        function copyResult() {
+            const text = resultEl.innerText;
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Result copied to clipboard!');
+        }
+
+        // Core Scientific Calculation using Math.js
+        function calculate() {
+            let expr = inputEl.value.trim();
+            if (!expr) return;
+
+            try {
+                // Replace Ans with last answer
+                expr = expr.replace(/Ans/g, `(${lastAns})`);
+
+                // Handle Degree mode for Trig functions
+                let scope = {
+                    sin: x => isDegree ? math.sin(math.unit(x, 'deg')) : math.sin(x),
+                    cos: x => isDegree ? math.cos(math.unit(x, 'deg')) : math.cos(x),
+                    tan: x => isDegree ? math.tan(math.unit(x, 'deg')) : math.tan(x),
+                    asin: x => isDegree ? math.asin(x) * (180 / Math.PI) : math.asin(x),
+                    acos: x => isDegree ? math.acos(x) * (180 / Math.PI) : math.acos(x),
+                    atan: x => isDegree ? math.atan(x) * (180 / Math.PI) : math.atan(x)
+                };
+
+                const res = math.evaluate(expr, scope);
+                let formatted = math.format(res, { precision: 10 });
+                
+                resultEl.innerText = formatted;
+                lastAns = formatted;
+
+                // Save to History
+                calcHistory.unshift({ expr: inputEl.value, res: formatted, time: new Date().toLocaleTimeString() });
+                if (calcHistory.length > 30) calcHistory.pop();
+                localStorage.setItem('hsc_calc_hist', JSON.stringify(calcHistory));
+
+            } catch (err) {
+                resultEl.innerText = 'Syntax Error';
+                showToast('Invalid expression!');
+            }
+        }
+
+        // Enter key support
+        inputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                calculate();
+            }
+        });
+
+        // Solve Quadratic Equation (ax^2 + bx + c = 0)
+        function solveQuadratic() {
+            const a = parseFloat(document.getElementById('eq-a').value);
+            const b = parseFloat(document.getElementById('eq-b').value);
+            const c = parseFloat(document.getElementById('eq-c').value);
+            const resDiv = document.getElementById('eq-result');
+            resDiv.classList.remove('hidden');
+
+            if (isNaN(a) || isNaN(b) || isNaN(c) || a === 0) {
+                resDiv.innerHTML = `<span class="text-rose-400">অনুগ্রহ করে সঠিক মান দিন (a ≠ 0)।</span>`;
+                return;
+            }
+
+            const D = b * b - 4 * a * c;
+            if (D > 0) {
+                const x1 = ((-b + Math.sqrt(D)) / (2 * a)).toFixed(4);
+                const x2 = ((-b - Math.sqrt(D)) / (2 * a)).toFixed(4);
+                resDiv.innerHTML = `<div class="text-cyan-400 mb-1">বাস্তব ও অসমান মূল (D = ${D}):</div>
+                                    <div>x₁ = <span class="text-white font-bold">${x1}</span></div>
+                                    <div>x₂ = <span class="text-white font-bold">${x2}</span></div>`;
+            } else if (D === 0) {
+                const x = (-b / (2 * a)).toFixed(4);
+                resDiv.innerHTML = `<div class="text-amber-400 mb-1">বাস্তব ও সমান মূল (D = 0):</div>
+                                    <div>x₁ = x₂ = <span class="text-white font-bold">${x}</span></div>`;
+            } else {
+                const real = (-b / (2 * a)).toFixed(4);
+                const imag = (Math.sqrt(-D) / (2 * a)).toFixed(4);
+                resDiv.innerHTML = `<div class="text-purple-400 mb-1">জটিল মূল (Complex Roots, D = ${D}):</div>
+                                    <div>x₁ = <span class="text-white font-bold">${real} + ${imag}i</span></div>
+                                    <div>x₂ = <span class="text-white font-bold">${real} - ${imag}i</span></div>`;
+            }
+        }
+
+        // Calculate 3x3 Matrix Determinant
+        function calcDeterminant() {
+            const m = [
+                [Number(document.getElementById('m00').value), Number(document.getElementById('m01').value), Number(document.getElementById('m02').value)],
+                [Number(document.getElementById('m10').value), Number(document.getElementById('m11').value), Number(document.getElementById('m12').value)],
+                [Number(document.getElementById('m20').value), Number(document.getElementById('m21').value), Number(document.getElementById('m22').value)]
+            ];
+            const det = math.det(m);
+            const resDiv = document.getElementById('mat-result');
+            resDiv.classList.remove('hidden');
+            resDiv.innerText = `|A| = ${math.format(det, { precision: 10 })}`;
+        }
+
+        // History Functions
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            if (calcHistory.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">এখনও কোনো হিসাব সংরক্ষিত নেই।</p>`;
+                return;
+            }
+            list.innerHTML = calcHistory.map((item, idx) => `
+                <div onclick="loadFromHistory('${item.expr}')" class="cursor-pointer bg-slate-900/80 hover:bg-slate-800 border border-slate-700/50 rounded-xl p-3 flex justify-between items-center transition">
+                    <div>
+                        <div class="text-xs text-slate-400 font-mono-calc">${item.expr}</div>
+                        <div class="text-base text-cyan-400 font-bold font-mono-calc">= ${item.res}</div>
+                    </div>
+                    <span class="text-[10px] text-slate-500">${item.time}</span>
+                </div>
+            `).join('');
+        }
+
+        function loadFromHistory(expr) {
+            inputEl.value = expr;
+            switchTab('sci');
+            calculate();
+        }
+
+        function clearHistory() {
+            calcHistory = [];
+            localStorage.removeItem('hsc_calc_hist');
+            renderHistory();
+            showToast('History cleared!');
+        }
+
+        // Download the current calculator as an HTML file
+        function downloadSelf() {
+            const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'hsc_calculator.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Downloading hsc_calculator.html...');
+        }
+    </script>
+</body>
+</html>

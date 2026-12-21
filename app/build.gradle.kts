@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.mjh.studentlifetracker"
+    namespace = "com.studio.hschigheredprocalcul"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.mjh.studentlifetracker"
+        applicationId = "com.studio.hschigheredprocalcul"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
