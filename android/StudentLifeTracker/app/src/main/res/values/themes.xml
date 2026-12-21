@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.StudentLife" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#5346D4</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

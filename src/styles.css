@@ -1,0 +1,73 @@
+@import "tailwindcss";
+@import "@fontsource/hind-siliguri/400.css";
+@import "@fontsource/hind-siliguri/500.css";
+@import "@fontsource/hind-siliguri/600.css";
+@import "@fontsource/hind-siliguri/700.css";
+
+@theme {
+  --font-sans: "Hind Siliguri", sans-serif;
+  --color-ink: #1b1830;
+  --color-muted: #5c5874;
+  --color-faint: #6e6a86;
+  --color-line: #e6e3f2;
+  --color-canvas: #f4f2fb;
+  --color-card: #ffffff;
+  --color-primary: #5346d4;
+  --color-primary-deep: #3c31a8;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #eeebff;
+  --color-mint: #0f7a4e;
+  --color-mint-soft: #e5f6ee;
+  --color-amber: #8a5d00;
+  --color-amber-soft: #fff3d8;
+  --color-coral: #b43344;
+  --color-coral-soft: #fdecee;
+  --color-sky: #1d6fa8;
+  --color-sky-soft: #e7f3fc;
+  --shadow-card: 0 10px 28px rgb(27 24 48 / 0.06);
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+.safe-top {
+  padding-top: max(1rem, env(safe-area-inset-top));
+}
+  padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
